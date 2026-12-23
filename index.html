@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>날짜별 할 일</title>
-<meta name="claude:search" content="할 일 목록(todo list, 일일 플래너)과 완료 기록 사이트. 미완료 할 일은 날짜와 상관없이 계속 보이고, 체크하면 완료한 날짜의 기록으로 옮겨진다. 위에는 할 일 목록, 아래에는 구글 캘린더처럼 완료한 일이 날짜 칸에 표시되는 월간 달력이 있다. 완료한 일을 끌어 다른 날짜로 옮길 수 있다. 날짜를 하루씩 옮긴 뒤 할 일을 체크하면 그 날짜에 완료로 기록된다. 흰 바탕에 큰 날짜 숫자가 있다.">
+<meta name="claude:search" content="할 일 목록(todo list, 일일 플래너)과 완료 기록 사이트. 미완료 할 일은 날짜와 상관없이 계속 보이고, 체크하면 완료한 날짜의 기록으로 옮겨진다. 위에는 할 일 목록, 아래에는 구글 캘린더처럼 완료한 일이 날짜 칸에 표시되는 월간 달력이 있다. 완료한 일을 끌어 다른 날짜로 옮길 수 있다. 날짜를 하루씩 옮긴 뒤 할 일을 체크하면 그 날짜에 완료로 기록된다. 흰 바탕에 큰 날짜 숫자가 있고, 전체가 스크롤 없이 한 화면에 들어온다.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -24,106 +24,111 @@ svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-wi
 </head>
 <body>
 <style>
-#up{display:grid;grid-template-columns:clamp(190px,24vw,300px) minmax(0,1fr)}
-#now{color:var(--day);border-right:1px solid var(--line);padding:22px 12px;text-align:center}
-#now>div{position:sticky;top:28px}
-.mv{display:flex;align-items:center;justify-content:space-between}.mv button{width:44px;display:grid;place-items:center;border-radius:50%;color:var(--ink)}.mv button:not(:disabled):hover{background:var(--soft)}
-#ym{font-size:18px;font-weight:700;margin:0;color:var(--ink)}
-#back{border:1px solid #747775;border-radius:22px;padding:0 18px;margin-top:14px;color:var(--ink);font-weight:500}
-#on{margin:0 0 4px;font-size:15px;color:var(--sub)}#on.past{background:#d3e3fd;color:#062e6f;font-weight:500;border-radius:6px;padding:9px 14px}
-#num{font:400 clamp(130px,17vw,216px)/.86 "Black Han Sans",Impact,sans-serif;margin:20px 0 14px}
-#dow{font-size:21px;font-weight:700;margin:0}
-#list{padding:24px clamp(16px,3.4vw,56px) 36px}
-#list>div{max-width:820px}
-.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:4px 16px}
-h1{font-size:clamp(28px,4vw,38px);line-height:1.15;margin:0;font-weight:700;letter-spacing:-.02em}
+/* 한 화면 배치: 위 할 일, 아래 캘린더가 창 높이를 나눠 쓴다 */
+main{height:100%;min-height:600px;display:flex;flex-direction:column}
+#up{flex:0 0 clamp(204px,31%,330px);min-height:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:clamp(170px,19vw,250px) minmax(0,1fr)}
+#now{color:var(--day);border-right:1px solid var(--line);padding:8px 10px;text-align:center;display:grid;align-content:center}
+.mv{display:flex;align-items:center;justify-content:space-between}.mv button{width:40px;display:grid;place-items:center;border-radius:50%;color:var(--ink)}.mv button:not(:disabled):hover{background:var(--soft)}
+#ym,#dow,#back{white-space:nowrap}
+#ym{font-size:clamp(14px,1.35vw,17px);font-weight:700;margin:0;color:var(--ink)}
+#back{border:1px solid #747775;border-radius:22px;padding:0 16px;margin-top:6px;min-height:36px;color:var(--ink);font-weight:500}
+#on{margin:0;font-size:14px;color:var(--sub)}#on.past{background:#d3e3fd;color:#062e6f;font-weight:500;border-radius:6px;padding:4px 10px}
+#num{font:400 clamp(76px,14vh,150px)/.86 "Black Han Sans",Impact,sans-serif;margin:4px 0 8px}
+#dow{font-size:18px;font-weight:700;margin:0;line-height:1.3}
+#list{padding:12px clamp(14px,2.2vw,32px) 6px;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:6px 14px;flex:none}
+.bar #q{margin-left:auto;flex:0 1 250px}
+.top{display:flex;align-items:center;gap:16px}
+h1{font-size:25px;line-height:1.15;margin:0;flex:none;font-weight:700;letter-spacing:-.02em}
 h2{font-size:22px;line-height:1.2;margin:0}
-#count,#ac{color:var(--sub);margin:0}
-input[type=text],input[type=search],input[type=date]{height:46px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);padding:0 12px;font-size:16px;width:100%}
+#count{flex:none}#count,#ac{color:var(--sub);margin:0}
+input[type=text],input[type=search],input[type=date]{height:44px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);padding:0 12px;font-size:16px;width:100%}
 input::placeholder{color:var(--sub);opacity:1}
-#q{margin-bottom:22px;background:var(--soft);border-color:transparent}
-#add{display:flex;gap:8px;margin:16px 0 10px}
-#add input{border-color:#747775;height:52px}
+#q{background:var(--soft);border-color:transparent}
+#add{display:flex;gap:8px;margin:8px 0 4px;flex:none}
+#add input{border-color:#747775}
 .main{background:var(--blue);color:var(--bg);border-radius:6px;padding:0 20px;font-weight:700;flex:none}
 .txt{font-weight:700;text-decoration:underline;text-underline-offset:4px}
 ul{list-style:none;margin:0;padding:0}
-li{display:flex;align-items:center;border-bottom:1px solid var(--line);min-height:58px}
-li:last-child{border:0}
+#ul{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:0 28px;align-content:start}
+#ul li:has(#edit),#ul .none{grid-column:1/-1}
+li{display:flex;align-items:center;border-bottom:1px solid var(--line);min-height:46px}
 .ck{flex:none;width:44px;height:44px;margin:0 4px 0 -9px;display:grid;place-items:center;cursor:pointer;position:relative}
 .ck input{position:absolute;opacity:0;width:44px;height:44px;margin:0;cursor:pointer}
 .ck span{width:26px;height:26px;border:2px solid var(--ink);border-radius:5px;display:grid;place-items:center;color:var(--bg)}
 .ck svg{width:18px;height:18px;stroke-width:3.4;visibility:hidden}
 .ck :checked+span{background:var(--blue);border-color:var(--blue)}.ck :checked+span svg{visibility:visible}
 .ck :focus-visible+span{outline:3px solid #7cacf8;outline-offset:2px}
-.t{flex:1;text-align:start;padding:12px 4px;overflow-wrap:anywhere}
-.t small{display:block;font-size:14px;color:var(--sub)}
+.t{flex:1;text-align:start;padding:5px 4px;line-height:1.35;overflow-wrap:anywhere}
+.t small{display:block;font-size:13px;color:var(--sub)}
 #ul .done .t{color:var(--sub);text-decoration:line-through}
 .ic{flex:none;width:44px;display:grid;place-items:center;color:var(--sub)}
 .ic:hover{color:var(--ink)}
 .star[aria-pressed=true]{color:var(--red)}.star[aria-pressed=true] svg{fill:currentColor}
-#edit{display:grid;gap:10px;width:100%;padding:14px 0}
+#edit{display:flex;flex-wrap:wrap;gap:8px 12px;width:100%;padding:6px 3px}#et{flex:1 1 240px}
 #edit>div{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
 #edit input[type=date]{width:auto;flex:0 1 170px}
-.none{padding:20px 0;color:var(--sub)}
+.none{padding:10px 0;border:0;color:var(--sub)}
 .none b{display:block;color:var(--ink);font-size:19px}
-#state{font-size:14px;color:var(--sub);margin:14px 0 0}
+#state{font-size:13px;color:var(--sub);margin:6px 0 0;flex:none}
 @media(max-width:679px){
-#up{grid-template-columns:minmax(0,1fr)}
-#now{padding:8px 8px;border-right:0;border-bottom:1px solid var(--line)}#now>div{position:static;display:flex;align-items:center;justify-content:center;gap:8px 12px;flex-wrap:wrap}
-.mv{flex:1 0 100%}#num{font-size:60px;margin:0}#dow{font-size:18px}#back{margin:0 0 0 6px}
-#list{padding-block:18px 26px}
+#up{flex-basis:45%;display:flex;flex-direction:column}
+#now{padding:2px 6px;border-right:0;border-bottom:1px solid var(--line);flex:none}
+#now>div{display:flex;align-items:center;gap:5px}.mv{display:contents}
+#dprev{order:0}#num{order:1;font-size:38px;margin:0 0 0 2px}#ym{order:2;font-size:14px}#dow{order:3;font-size:14px}#dnext{order:4}#back{order:5;margin:0 4px 0 auto;padding:0 12px;font-size:14px}
+#list{flex:1;min-height:0;padding:6px 12px 0}
+.bar{flex-wrap:wrap}h1{font-size:21px}.bar #q{flex:1 1 90px;height:38px}#on{order:9;flex:1 0 100%}#on:not(.past){display:none}
+#add{margin-top:6px}
 }
 </style>
 <main>
 <section id="up">
 <div id="now"><div><div class="mv"><button id="dprev" aria-label="전날"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><p id="ym"></p><button id="dnext" aria-label="다음 날"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div id="num" aria-live="polite"></div><p id="dow"></p><button id="back" hidden>오늘로 가기</button></div></div>
-<div id="list"><div>
-<input type="search" id="q" placeholder="전체 할 일 검색" aria-label="전체 할 일 검색">
-<div class="top"><h1 id="h">할 일</h1><p id="count" aria-live="polite"></p></div>
+<div id="list">
+<div class="bar"><h1 id="h">할 일</h1><p id="count" aria-live="polite"></p><p id="on" role="status"></p><input type="search" id="q" placeholder="전체 검색" aria-label="전체 할 일 검색"></div>
 <form id="add"><input type="text" id="new" maxlength="500" autocomplete="off" placeholder="할 일 입력" aria-label="새 할 일" disabled><button class="main" id="addb" disabled>추가</button></form>
-<p id="on" role="status"></p>
 <ul id="ul"></ul>
-<p id="state" role="status">할 일을 불러오는 중이에요.</p>
-</div></div>
+</div>
 </section>
 <style>
-#cal{border-top:1px solid var(--line);padding:22px clamp(16px,2.6vw,44px) 90px}
-.nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:12px}
+#cal{border-top:1px solid var(--line);padding:6px clamp(14px,2.2vw,32px) 8px;flex:1;min-height:0;display:flex;flex-direction:column}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;flex:none}
 .nav h2{margin-right:auto}
 .nav b{font-size:18px;min-width:112px;text-align:center}
 .nav .ar{width:44px;display:grid;place-items:center}
 .nav .ar{border-radius:50%}.nav .ar:hover,#today:hover,#back:hover{background:var(--soft)}
-#today{border:1px solid #747775;border-radius:22px;padding:0 20px;font-weight:500}
+.nav h2{font-size:20px}#today{min-height:36px;border:1px solid #747775;border-radius:22px;padding:0 20px;font-weight:500}
+#grid{flex:1;min-height:0;display:flex;flex-direction:column}
+.wk:not(.head){flex:1 1 0;min-height:0}
 .wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.head span{font-size:14px;text-align:center;padding:4px 0 8px}
+.head span{font-size:14px;text-align:center;padding:0 0 3px}
 .head span:first-child{color:#c5221f}.head span:last-child{color:var(--blue)}
 #grid{border-bottom:1px solid var(--line)}
-.d{min-height:clamp(96px,11vw,136px);border-top:1px solid var(--line);padding:4px 4px 8px;cursor:pointer}
+.d{overflow:hidden;border-top:1px solid var(--line);padding:2px 4px;cursor:pointer}
 .d+.d{border-left:1px solid var(--line)}
 .d:hover{background:#f8fafd}.d.sel{background:#eaf1fd}.d.over{background:#d3e3fd}
 .d>button{display:block;min-height:0;font-size:14px}
-.n{width:28px;height:28px;border-radius:50%;margin:0 auto 4px;font-variant-numeric:tabular-nums}
+.n{width:22px;height:22px;border-radius:50%;margin:0 auto 1px;font-variant-numeric:tabular-nums}
 .out .n,.fut .n{color:var(--sub)}.fut{cursor:default}
 .is .n{background:var(--blue);color:#fff;font-weight:700}
-.d>.chip{width:100%;background:#d3e3fd;color:#062e6f;border-radius:4px;padding:2px 7px;margin-bottom:3px;font-size:13px;font-weight:500;line-height:20px;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d>.chip{width:100%;background:#d3e3fd;color:#062e6f;border-radius:4px;padding:1px 7px;margin-bottom:2px;font-size:13px;font-weight:500;line-height:16px;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .d>.chip.star{background:#f8d0dd;color:#6a0d30}
-.d>.more{font-size:13px;padding:2px 7px;font-weight:500}
-.key{font-size:14px;margin:12px 0 0}
+.d>.more{font-size:13px;line-height:18px;padding:0 7px;font-weight:500}
 #day{width:min(520px,calc(100vw - 24px));max-height:80vh;border:0;border-radius:10px;background:var(--bg);color:var(--ink);padding:20px 20px 12px}
 #day::backdrop{background:#0009}
 #day .top{align-items:center;flex-wrap:nowrap}#day h2{flex:1}
 #undo{flex:none}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:18px;align-items:center;background:var(--ink);color:var(--bg);border:1px solid var(--bg);border-radius:6px;padding:4px 18px;max-width:calc(100vw - 32px);width:max-content}
 @media(max-width:679px){
-#cal{padding-inline:6px}.nav{padding-inline:10px}.nav h2{flex:1 0 100%}.nav b{min-width:0;flex:1}.key{padding-inline:10px}
-.d{padding:3px 2px 6px;min-height:104px}
-.d>.chip,.d>.more{font-size:12px;padding:1px 3px;line-height:18px;text-overflow:clip}
+#cal{padding:2px 4px 6px}.nav{padding-inline:8px;gap:0 4px}.nav h2{font-size:17px}.nav b{min-width:0;font-size:16px}#state{padding-inline:8px}
+.d{padding:1px 1px}
+.d>.chip,.d>.more{font-size:12px;padding:1px 3px;line-height:16px;text-overflow:clip}
 }
 </style>
 <section id="cal" aria-label="완료 캘린더">
 <div class="nav"><h2>완료한 일</h2><button class="ar" id="prev" aria-label="이전 달"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="vm" aria-live="polite"></b><button class="ar" id="next" aria-label="다음 달"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button id="today">오늘</button></div>
 <div id="grid"></div>
-<p class="key">날짜를 누르면 그날로 이동하고, 완료한 일을 누르면 자세히 볼 수 있어요.</p>
+<p id="state" role="status">할 일을 불러오는 중이에요.</p>
 </section>
 </main>
 <dialog id="day" aria-labelledby="ah"><div class="top"><h2 id="ah"></h2><p id="ac"></p><button class="ic" id="x" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><ul id="arc"></ul></dialog>
@@ -160,21 +165,26 @@ function go(s){sel=s;view=s.slice(0,7);editing=null;draw(true);if(!$('day').open
 function pick(s){if(s>now())return toast('아직 오지 않은 날짜에는 완료를 기록할 수 없어요');cur=s;view=s.slice(0,7);draw()}
 function shift(n){const[y,m]=view.split('-').map(Number);view=iso(new Date(y,m-1+n,1)).slice(0,7);draw()}
 
+let max=3,weeksNow=5;
+const fit=w=>{weeksNow=w;return Math.max(1,Math.floor((($('grid').clientHeight-26)/w-26)/20))};
 function calendar(list){
-  const t=now(),a=at(cur),[y,m]=view.split('-').map(Number),by={},max=small.matches?3:4;
+  const t=now(),a=at(cur),[y,m]=view.split('-').map(Number),by={};
+  const lead=new Date(y,m-1,1).getDay(),weeks=Math.ceil((lead+new Date(y,m,0).getDate())/7);
+  // 칸 높이에 맞춰 보여 줄 개수를 정하고 넘치면 +N개로 줄인다
+  max=fit(weeks);
   for(const i of list)if(i.done)(by[i.date]||(by[i.date]=[])).push(i);
   document.body.className=['sun','','','','','','sat'][a.getDay()];
   $('ym').textContent=`${a.getFullYear()}년 ${a.getMonth()+1}월`;$('num').textContent=a.getDate();$('dow').textContent=D[a.getDay()]+'요일';
   $('dnext').disabled=cur>=t;$('back').hidden=cur===t;
-  $('on').className=cur===t?'':'past';$('on').textContent=cur===t?'체크하면 오늘 완료한 일로 기록돼요.':`체크하면 ${nice(cur)}에 완료한 일로 기록돼요.`;
+  $('on').className=cur===t?'':'past';$('on').textContent=cur===t?'체크하면 오늘 완료로 기록돼요.':`체크하면 ${nice(cur)} 완료로 기록돼요.`;
   $('vm').textContent=`${y}년 ${m}월`;
   let d=iso(new Date(y,m-1,1-new Date(y,m-1,1).getDay())),h='<div class="wk head">'+[...D].map(x=>`<span>${x}</span>`).join('')+'</div>';
   const last=iso(new Date(y,m,0));
   while(d<=last){
     h+='<div class="wk">';
     for(let k=0;k<7;k++,d=plus(d,1)){
-      const c=(by[d]||[]).sort(byDone);
-      h+=`<div class="d ${d.slice(0,7)===view?'':'out'} ${d===t?'is':''} ${d===cur?'sel':''} ${d>t?'fut':''}" data-d="${d}"><button class="n" id="d${d}" aria-label="${nice(d)}${d===t?', 오늘':''}, 완료 ${c.length}개"${d===cur?' aria-current="date"':''}>${+d.slice(8)}</button>${c.slice(0,max).map(i=>`<button class="chip ${i.star?'star':''}" id="p${esc(i.id)}" draggable="true" data-p="${esc(i.id)}" title="${esc(i.text)}">${esc(i.text)}</button>`).join('')}${c.length>max?`<button class="more">+${c.length-max}개</button>`:''}</div>`;
+      const c=(by[d]||[]).sort(byDone),k2=c.length>max?max-1:c.length;
+      h+=`<div class="d ${d.slice(0,7)===view?'':'out'} ${d===t?'is':''} ${d===cur?'sel':''} ${d>t?'fut':''}" data-d="${d}"><button class="n" id="d${d}" aria-label="${nice(d)}${d===t?', 오늘':''}, 완료 ${c.length}개"${d===cur?' aria-current="date"':''}>${+d.slice(8)}</button>${c.slice(0,k2).map(i=>`<button class="chip ${i.star?'star':''}" id="p${esc(i.id)}" draggable="true" data-p="${esc(i.id)}" title="${esc(i.text)}">${esc(i.text)}</button>`).join('')}${c.length>k2?`<button class="more">${k2?'+':''}${c.length-k2}개</button>`:''}</div>`;
     }
     h+='</div>';
   }
@@ -198,7 +208,7 @@ function draw(force){
   $('ah').textContent=(sel===t?'오늘':nice(sel))+' 완료한 일';$('ac').textContent=arc.length?`${arc.length}개`:'';
   if(force||!editing||!$('edit')){
     const none=(b,x)=>`<li class="none"><div>${b?`<b>${b}</b>`:''}${x}</div></li>`;
-    $('ul').innerHTML=shown.length?shown.slice(0,300).map(i=>row(i,q)).join(''):!ready?'':q?none('찾는 할 일이 없어요','다른 단어로 검색해 보세요.'):none('남은 할 일이 없어요','위에 입력하고 Enter를 누르면 추가돼요.');
+    $('ul').innerHTML=shown.length?shown.slice(0,300).map(i=>row(i,q)).join(''):!ready?'':q?none('찾는 할 일이 없어요','다른 단어로 검색해 보세요.'):none('남은 할 일이 없어요','위에 입력하고 Enter를 누르세요.');
     $('arc').innerHTML=arc.length?arc.map(i=>row(i)).join(''):none('',sel>t?'아직 오지 않은 날이에요.':sel===t?'할 일을 체크하면 여기에 기록돼요.':'이날 완료한 일이 없어요.');
   }
   if(f&&document.activeElement?.id!==f)$(f)?.focus({preventScroll:true});
@@ -221,6 +231,7 @@ $('x').onclick=()=>day.close();
 day.onclick=e=>{if(e.target===day){const b=day.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)day.close()}};
 day.onclose=()=>{document.body.append($('toast'));if(!$('ul').querySelector('#edit'))editing=null;draw()};
 small.addEventListener('change',()=>draw());
+const ro=new ResizeObserver(()=>{if(fit(weeksNow)!==max&&!drag)draw()});ro.observe($('grid'));
 $('q').oninput=()=>{editing=null;draw(true)};
 $('add').onsubmit=e=>{e.preventDefault();const text=$('new').value.trim();if(!text||!ready)return;
   save(Date.now().toString(36)+Math.random().toString(36).slice(2,8),{text,date:now(),done:false,star:false,at:Date.now()});$('new').value='';$('new').focus();draw()};
